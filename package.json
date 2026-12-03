@@ -1,0 +1,585 @@
+{
+  "name": "pixelwhy",
+  "displayName": "PixelWhy: Visual Change Debugger",
+  "description": "See what your change did to your app, before and after, then find the exact line of code behind each visual difference.",
+  "version": "0.1.0",
+  "preview": true,
+  "publisher": "RadwanAlmsora",
+  "author": {
+    "name": "Radwan Almsora",
+    "url": "https://github.com/RadwanAlmsora"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#14162B",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RadwanAlmsora/pixelwhy.git"
+  },
+  "homepage": "https://github.com/RadwanAlmsora/pixelwhy#readme",
+  "bugs": {
+    "url": "https://github.com/RadwanAlmsora/pixelwhy/issues"
+  },
+  "categories": [
+    "Testing",
+    "Debuggers",
+    "Visualization",
+    "AI"
+  ],
+  "keywords": [
+    "visual regression",
+    "screenshot diff",
+    "before and after",
+    "css debugging",
+    "visual testing",
+    "frontend",
+    "ui diff",
+    "ai agent",
+    "mcp",
+    "vite",
+    "next.js",
+    "astro",
+    "playwright",
+    "delta debugging"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "PixelWhy runs your project's dev server, so it only works in trusted workspaces."
+    },
+    "virtualWorkspaces": false
+  },
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pixelwhy",
+          "title": "PixelWhy",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "pixelwhy": [
+        {
+          "id": "pixelwhy.results",
+          "name": "Visual Changes"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "pixelwhy.results",
+        "contents": "Compare your app before and after your change, then find the exact line behind each visual difference.\n[Scan Visual Changes](command:pixelwhy.scan)\nUsing an AI agent? Let it check its own work.\n[Connect an Agent](command:pixelwhy.connectAgent)",
+        "when": "!pixelwhy.hasReport"
+      }
+    ],
+    "commands": [
+      {
+        "command": "pixelwhy.scan",
+        "title": "Scan Visual Changes",
+        "category": "PixelWhy",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "pixelwhy.openReport",
+        "title": "Open Report",
+        "category": "PixelWhy",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "pixelwhy.cancel",
+        "title": "Cancel Scan",
+        "category": "PixelWhy",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "pixelwhy.explainRegion",
+        "title": "Find the Line Responsible",
+        "category": "PixelWhy",
+        "icon": "$(search)"
+      },
+      {
+        "command": "pixelwhy.toggleAutoScan",
+        "title": "Turn Automatic Scan On or Off",
+        "category": "PixelWhy",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "pixelwhy.connectAgent",
+        "title": "Connect an AI Agent (MCP)",
+        "category": "PixelWhy",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "pixelwhy.stop",
+        "title": "Stop Server and Clean Up",
+        "category": "PixelWhy"
+      },
+      {
+        "command": "pixelwhy.openSettings",
+        "title": "Open Settings",
+        "category": "PixelWhy",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "pixelwhy.showLog",
+        "title": "Show Log",
+        "category": "PixelWhy"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "pixelwhy.explainRegion",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "pixelwhy.cancel",
+          "when": "view == pixelwhy.results && pixelwhy.busy",
+          "group": "navigation@0"
+        },
+        {
+          "command": "pixelwhy.scan",
+          "when": "view == pixelwhy.results && !pixelwhy.busy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pixelwhy.openReport",
+          "when": "view == pixelwhy.results && pixelwhy.hasReport",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pixelwhy.toggleAutoScan",
+          "when": "view == pixelwhy.results",
+          "group": "1_options@1"
+        },
+        {
+          "command": "pixelwhy.connectAgent",
+          "when": "view == pixelwhy.results",
+          "group": "1_options@2"
+        },
+        {
+          "command": "pixelwhy.openSettings",
+          "when": "view == pixelwhy.results",
+          "group": "1_options@3"
+        },
+        {
+          "command": "pixelwhy.stop",
+          "when": "view == pixelwhy.results",
+          "group": "2_session@1"
+        },
+        {
+          "command": "pixelwhy.showLog",
+          "when": "view == pixelwhy.results",
+          "group": "2_session@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "pixelwhy.explainRegion",
+          "when": "view == pixelwhy.results && viewItem == pixelwhy.region",
+          "group": "inline"
+        }
+      ]
+    },
+    "languageModelTools": [
+      {
+        "name": "pixelwhy_check",
+        "toolReferenceName": "pixelwhy",
+        "displayName": "PixelWhy Visual Check",
+        "userDescription": "Compare the app before and after the current changes and find the lines behind visual differences.",
+        "modelDescription": "Runs a local visual regression check on the web app in the workspace: renders it before (git base ref) and after (current working copy) the uncommitted changes, reports every visually changed area per page and viewport, and, when explain is true, isolates the exact file and line causing each area by re-rendering subsets of the changes. Use it after editing UI code (HTML, CSS, components) to confirm that only intended things changed, before saying the task is done.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(eye)",
+        "tags": [
+          "pixelwhy",
+          "testing",
+          "frontend"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Page paths to check, such as /pricing. Defaults to the configured routes plus discovered links."
+            },
+            "explain": {
+              "type": "boolean",
+              "description": "Find the file and line behind the largest changed areas. Defaults to true."
+            },
+            "maxExplanations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "How many changed areas to trace to a line. Defaults to 3."
+            }
+          }
+        }
+      }
+    ],
+    "configuration": {
+      "title": "PixelWhy",
+      "properties": {
+        "pixelwhy.baseRef": {
+          "type": "string",
+          "default": "HEAD",
+          "scope": "resource",
+          "markdownDescription": "Git ref your working copy is compared with, for example `HEAD` or `origin/main`.",
+          "order": 1
+        },
+        "pixelwhy.appDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Folder of the web app, relative to the repository root. Detected automatically when empty.",
+          "order": 2
+        },
+        "pixelwhy.startCommand": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Command that starts your app, run inside the shadow copy. Use `{port}` for the port number. Detected automatically when empty.",
+          "order": 3
+        },
+        "pixelwhy.routes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "/"
+          ],
+          "scope": "resource",
+          "description": "Pages to capture.",
+          "order": 4
+        },
+        "pixelwhy.discoverRoutes": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Also capture same-origin pages linked from your routes.",
+          "order": 5
+        },
+        "pixelwhy.maxRoutes": {
+          "type": "integer",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 50,
+          "scope": "resource",
+          "description": "Maximum number of pages per scan.",
+          "order": 6
+        },
+        "pixelwhy.viewports": {
+          "type": "array",
+          "scope": "resource",
+          "default": [
+            {
+              "name": "Desktop",
+              "width": 1280,
+              "height": 800
+            },
+            {
+              "name": "Mobile",
+              "width": 390,
+              "height": 844
+            }
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "width",
+              "height"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 200,
+                "maximum": 4000
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 200,
+                "maximum": 4000
+              }
+            }
+          },
+          "description": "Screen sizes to capture.",
+          "order": 7
+        },
+        "pixelwhy.colorSchemes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "default": [
+            "light"
+          ],
+          "uniqueItems": true,
+          "scope": "resource",
+          "description": "Color schemes to capture.",
+          "order": 8
+        },
+        "pixelwhy.fullPage": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Capture the whole page, not only the first screen.",
+          "order": 9
+        },
+        "pixelwhy.maxPageHeight": {
+          "type": "integer",
+          "default": 6000,
+          "minimum": 600,
+          "maximum": 20000,
+          "scope": "resource",
+          "description": "Longest page captured, in pixels.",
+          "order": 10
+        },
+        "pixelwhy.threshold": {
+          "type": "number",
+          "default": 0.03,
+          "minimum": 0,
+          "maximum": 1,
+          "scope": "resource",
+          "markdownDescription": "Color difference needed to count a pixel as changed. `0` is strict.",
+          "order": 11
+        },
+        "pixelwhy.minRegionPixels": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "scope": "resource",
+          "description": "Smallest number of changed pixels reported as an area.",
+          "order": 12
+        },
+        "pixelwhy.maskSelectors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "CSS selectors hidden in screenshots, for ads, avatars, or other content that changes on every load. Example: `[data-testid=clock]`.",
+          "order": 13
+        },
+        "pixelwhy.waitForSelector": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "CSS selector that must be visible before a screenshot is taken.",
+          "order": 14
+        },
+        "pixelwhy.freezeTime": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Give pages a fixed date and time so clocks and dates do not create false changes.",
+          "order": 15
+        },
+        "pixelwhy.storageState": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Path to a Playwright storage state file (cookies and local storage) for pages behind a login, relative to the repository root.",
+          "order": 16
+        },
+        "pixelwhy.settleDelayMs": {
+          "type": "integer",
+          "default": 800,
+          "minimum": 0,
+          "maximum": 30000,
+          "scope": "resource",
+          "description": "Wait after changing files, so the dev server can rebuild.",
+          "order": 17
+        },
+        "pixelwhy.serverTimeoutSeconds": {
+          "type": "integer",
+          "default": 90,
+          "minimum": 5,
+          "maximum": 600,
+          "scope": "resource",
+          "description": "How long to wait for the dev server to start.",
+          "order": 18
+        },
+        "pixelwhy.browser": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "chrome",
+            "msedge",
+            "chromium"
+          ],
+          "default": "auto",
+          "scope": "machine-overridable",
+          "markdownDescription": "Browser used for screenshots. `auto` tries Google Chrome, then Microsoft Edge, then Playwright's Chromium.",
+          "order": 19
+        },
+        "pixelwhy.browserExecutablePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Full path to a Chromium-based browser. Overrides the browser setting.",
+          "order": 20
+        },
+        "pixelwhy.copyFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".env",
+            ".env.local",
+            ".env.development",
+            ".env.development.local"
+          ],
+          "scope": "resource",
+          "markdownDescription": "Untracked files your app needs, copied into the shadow copy from the repository root and the app folder.",
+          "order": 21
+        },
+        "pixelwhy.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/*.test.*",
+            "**/*.spec.*",
+            "**/__tests__/**",
+            "**/README.md",
+            "**/CHANGELOG.md",
+            "**/package-lock.json",
+            "**/pnpm-lock.yaml",
+            "**/yarn.lock",
+            "**/bun.lock",
+            "**/bun.lockb",
+            ".github/**",
+            ".vscode/**"
+          ],
+          "scope": "resource",
+          "description": "Changed files that cannot affect the page and are skipped.",
+          "order": 22
+        },
+        "pixelwhy.maxAttributionRuns": {
+          "type": "integer",
+          "default": 80,
+          "minimum": 5,
+          "maximum": 500,
+          "scope": "resource",
+          "description": "Maximum test renders used to trace one changed area to its cause.",
+          "order": 23
+        },
+        "pixelwhy.keepServerMinutes": {
+          "type": "integer",
+          "default": 15,
+          "minimum": 1,
+          "maximum": 240,
+          "scope": "window",
+          "description": "Keep the scan's dev server running for this long, so causes can be traced without rescanning.",
+          "order": 24
+        },
+        "pixelwhy.autoScan": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Scan automatically after files stop changing, for example when an AI agent finishes editing.",
+          "order": 25
+        },
+        "pixelwhy.autoScanDelaySeconds": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 600,
+          "scope": "resource",
+          "description": "Quiet time after the last file change before an automatic scan starts.",
+          "order": 26
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "pixelwhy.getStarted",
+        "title": "Get started with PixelWhy",
+        "description": "Find the line behind a visual change in three steps.",
+        "steps": [
+          {
+            "id": "pixelwhy.scanStep",
+            "title": "Scan your change",
+            "description": "Edit something visual, then scan.\n[Scan Visual Changes](command:pixelwhy.scan)",
+            "media": {
+              "markdown": "media/walkthrough/scan.md"
+            },
+            "completionEvents": [
+              "onCommand:pixelwhy.scan"
+            ]
+          },
+          {
+            "id": "pixelwhy.explainStep",
+            "title": "Find the line responsible",
+            "description": "Select a highlighted area in the report and trace it to its cause.\n[Open Report](command:pixelwhy.openReport)",
+            "media": {
+              "markdown": "media/walkthrough/explain.md"
+            }
+          },
+          {
+            "id": "pixelwhy.agentStep",
+            "title": "Let your agent check its work",
+            "description": "Use `#pixelwhy` in VS Code chat, or connect another agent over MCP.\n[Connect an Agent](command:pixelwhy.connectAgent)",
+            "media": {
+              "markdown": "media/walkthrough/agents.md"
+            },
+            "completionEvents": [
+              "onCommand:pixelwhy.connectAgent"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/test.mjs unit",
+    "test:e2e": "node scripts/test.mjs e2e",
+    "assets": "node scripts/render-assets.mjs",
+    "package": "vsce package",
+    "vscode:prepublish": "node scripts/build.mjs --production"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

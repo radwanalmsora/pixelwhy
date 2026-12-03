@@ -1,0 +1,24 @@
+# Keep the VSIX small: only what runs is shipped.
+.github/**
+.vscode/**
+.pixelwhy/**
+docs/**
+examples/**
+images/**
+scripts/**
+src/**
+test/**
+out/**
+**/*.map
+**/*.ts
+# Playwright's trace viewer and recorder web apps are not used.
+node_modules/playwright-core/lib/vite/**
+media/icon.svg
+tsconfig.json
+.editorconfig
+.gitattributes
+.gitignore
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+*.vsix
+*.zip
