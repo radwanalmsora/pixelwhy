@@ -1,1 +1,70 @@
-
+name: Bug report
+description: Something does not work the way it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The log from **PixelWhy: Show Log** answers most questions, so please attach it.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Change ...
+        3. Run "PixelWhy: Scan Visual Changes"
+    validations:
+      required: true
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project type
+      options:
+        - Plain HTML, CSS and JavaScript
+        - Vite or SvelteKit
+        - Next.js
+        - Astro
+        - Nuxt
+        - Remix or React Router
+        - Create React App
+        - Angular
+        - Custom start command
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: PixelWhy version, VS Code version, and the framework version if relevant.
+      placeholder: "PixelWhy 0.1.0, VS Code 1.100, Next.js 16.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and browser
+      placeholder: "Windows 11, Google Chrome 140"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: "Run **PixelWhy: Show Log** and paste the output. Remove anything private."
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I looked through existing issues and the troubleshooting guide.
+          required: true
