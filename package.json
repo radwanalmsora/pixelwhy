@@ -573,7 +573,7 @@
     "vscode:prepublish": "node scripts/build.mjs --production"
   },
   "dependencies": {
-    "playwright-core": "1.63.0"
+    "playwright-core": "1.65.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",
