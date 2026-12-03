@@ -1,0 +1,35 @@
+name: Publish
+
+# Manual. Publishes to the Visual Studio Marketplace with trusted publishing, so no token is stored.
+# Set it up once: add a trusted publisher policy for this repository and this workflow file
+# in the Marketplace publisher management page. See docs/PUBLISHING.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to the Marketplace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - run: npm test
+
+      - name: Publish
+        run: npx vsce publish --oidc
